@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tibbiy Kimyo — Imtihon Tayyorgarligi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --card: #1c1c27;
+    --accent: #7c6af7;
+    --accent2: #f7c26a;
+    --green: #4ade80;
+    --red: #f87171;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --border: #2a2a3d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at 20% 20%, rgba(124,106,247,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(247,194,106,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  header {
+    text-align: center;
+    padding: 32px 0 28px;
+  }
+
+  header .badge {
+    display: inline-block;
+    background: rgba(124,106,247,0.15);
+    border: 1px solid rgba(124,106,247,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(24px, 6vw, 36px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  .progress-wrap {
+    margin: 20px 0;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .progress-bar-outer {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-text {
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    transition: all 0.2s;
+  }
+
+  .tab:hover { color: var(--text); border-color: var(--accent); }
+  .tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .card-area {
+    perspective: 1200px;
+    margin-bottom: 20px;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    min-height: 260px;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.4,0,0.2,1);
+    cursor: pointer;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    width: 100%;
+    min-height: 260px;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .card-front {
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+
+  /* BUG FIX: ".card-back" klassidagi "." belgisi olib tashlandi */
+  .card-back {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    border: 1px solid rgba(124,106,247,0.3);
+    transform: rotateY(180deg);
+  }
+
+  .card-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+    font-weight: 500;
+  }
+
+  .card-front .card-label { color: var(--accent2); }
+  .card-back .card-label { color: var(--accent); }
+
+  .card-question {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(16px, 4vw, 20px);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .card-answer {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #c8c8e0;
+  }
+
+  .card-answer strong {
+    color: var(--accent2);
+    font-weight: 500;
+  }
+
+  .card-hint {
+    margin-top: auto;
+    padding-top: 16px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tap-icon {
+    width: 20px;
+    height: 20px;
+    opacity: 0.5;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .btn {
+    padding: 13px 10px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-wrong {
+    background: rgba(248,113,113,0.12);
+    color: var(--red);
+    border: 1px solid rgba(248,113,113,0.25);
+  }
+  .btn-wrong:hover { background: rgba(248,113,113,0.22); }
+
+  .btn-next {
+    background: rgba(124,106,247,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(124,106,247,0.3);
+  }
+  .btn-next:hover { background: rgba(124,106,247,0.25); }
+
+  .btn-right {
+    background: rgba(74,222,128,0.12);
+    color: var(--green);
+    border: 1px solid rgba(74,222,128,0.25);
+  }
+  .btn-right:hover { background: rgba(74,222,128,0.22); }
+
+  .counter {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 12px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .stat-box.learned .stat-num { color: var(--green); }
+  .stat-box.wrong .stat-num { color: var(--red); }
+  .stat-box.total .stat-num { color: var(--accent); }
+
+  .topic-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .topic-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .topic-item:hover {
+    border-color: var(--accent);
+    background: rgba(124,106,247,0.06);
+  }
+
+  .topic-item.done {
+    border-color: rgba(74,222,128,0.3);
+    background: rgba(74,222,128,0.04);
+  }
+
+  .topic-name {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    flex: 1;
+  }
+
+  .topic-count {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .topic-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(74,222,128,0.2);
+    color: var(--green);
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .finish-screen {
+    text-align: center;
+    padding: 40px 20px;
+    display: none;
+  }
+
+  .finish-screen.show { display: block; }
+
+  .finish-emoji {
+    font-size: 60px;
+    margin-bottom: 20px;
+  }
+
+  .finish-screen h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .finish-screen p {
+    color: var(--muted);
+    margin-bottom: 28px;
+    font-size: 15px;
+  }
+
+  .btn-restart {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 14px;
+    border: none;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: opacity 0.2s;
+  }
+
+  .btn-restart:hover { opacity: 0.85; }
+
+  #study-view { display: none; }
+  #list-view { display: block; }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: 20px;
+    padding: 8px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: color 0.2s;
+  }
+  .back-btn:hover { color: var(--text); }
+
+  .topic-title-bar {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">103-Guruh · Tibbiy Kimyo</div>
+    <h1>Imtihon<br>Kartochkalari</h1>
+    <p>Barcha biletlar · Savolga javob ber</p>
+  </header>
+
+  <!-- LIST VIEW -->
+  <div id="list-view">
+    <div class="stats">
+      <div class="stat-box total">
+        <div class="stat-num" id="stat-total">0</div>
+        <div class="stat-label">Jami savol</div>
+      </div>
+      <div class="stat-box learned">
+        <div class="stat-num" id="stat-learned">0</div>
+        <div class="stat-label">O'rganildi</div>
+      </div>
+      <div class="stat-box wrong">
+        <div class="stat-num" id="stat-wrong">0</div>
+        <div class="stat-label">Qayta ko'r</div>
+      </div>
+    </div>
+
+    <div class="tabs" id="tab-bar">
+      <div class="tab active" onclick="filterTopic('all', this)">Hammasi</div>
+      <div class="tab" onclick="filterTopic('wrong', this)">❌ Qayta ko'r</div>
+    </div>
+
+    <div class="topic-list" id="topic-list"></div>
+  </div>
+
+  <!-- STUDY VIEW -->
+  <div id="study-view">
+    <div class="back-btn" onclick="goBack()">← Mavzular</div>
+    <div class="topic-title-bar" id="study-topic-title"></div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div class="progress-text" id="progress-text">0 / 0</div>
+    </div>
+
+    <div id="card-container">
+      <div class="card-area">
+        <div class="card" id="flashcard" onclick="flipCard()">
+          <div class="card-face card-front">
+            <div class="card-label">SAVOL</div>
+            <div class="card-question" id="card-question">Yuklanmoqda...</div>
+            <div class="card-hint">
+              <svg class="tap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+                <path d="M12 8v4l3 3"/>
+              </svg>
+              Javobni ko'rish uchun bosing
+            </div>
+          </div>
+          <div class="card-face card-back">
+            <div class="card-label">JAVOB</div>
+            <div class="card-answer" id="card-answer"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="counter" id="card-counter"></div>
+
+      <div class="actions">
+        <button class="btn btn-wrong" onclick="markCard('wrong')">❌ Bilmadim</button>
+        <button class="btn btn-next" onclick="markCard('skip')">→ O'tkazib</button>
+        <button class="btn btn-right" onclick="markCard('right')">✓ Bildim</button>
+      </div>
+    </div>
+
+    <div class="finish-screen" id="finish-screen">
+      <div class="finish-emoji" id="finish-emoji">🎉</div>
+      <h2 id="finish-title">Barakallo!</h2>
+      <p id="finish-msg">Mavzu tugadi.</p>
+      <button class="btn-restart" onclick="goBack()">← Mavzularga qayt</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const topics = [
+  {
+    id: 1,
+    name: "Gazlarning eruvchanligi. Genri qonuni",
+    cards: [
+      { q: "Genri qonuni nima?", a: "<strong>Formula:</strong> C = k·P<br><br>Gaz eruvchanligini bosimga to'g'ri proporsional ekanligi. Bosim oshsa — gaz ko'proq eriydi.<br><br><strong>Misol:</strong> Gazli ichimliklarda CO₂ baland bosimda eriydi, qopqoq ochilganda pufak chiqadi." },
+      { q: "Gazlar eruvchanligiga ta'sir qiluvchi 3 omil?", a: "<strong>1. Harorat</strong> — oshsa, eruvchanligi kamayadi<br><strong>2. Bosim</strong> — oshsa, eruvchanligi ortadi<br><strong>3. Gazning turi</strong> — CO₂ yaxshi eriydi, N₂ yomon eriydi" },
+      { q: "Genri-Dalton qonuni nima?", a: "Gazlar aralashmasi eriyotganda har bir gazning eruvchanligi <strong>umumiy bosimga emas</strong>, balki o'z <strong>parsial bosimiga</strong> to'g'ri proporsional.<br><br>C₁=K₁·P₁, C₂=K₂·P₂" },
+      { q: "Sechenov qonuni nima?", a: "Elektrolit saqlagan eritmalarda gazlarning eruvchanligi <strong>toza erituvchiga qaraganda kam</strong> bo'ladi.<br><br><strong>Misol:</strong> N₂ toza suvda 12.2 L, eritmada 10.6 L eriydi" }
+    ]
+  },
+  {
+    id: 2,
+    name: "Osmos va osmotik bosim",
+    cards: [
+      { q: "Osmos nima?", a: "Erituvchi molekulalari <strong>past konsentratsiyadan yuqori konsentratsiyaga</strong> yarim o'tkazuvchan membrana orqali o'tishi." },
+      { q: "Osmotik bosim nima?", a: "Osmos hodisasini <strong>to'xtatish</strong> uchun zarur bo'lgan bosim.<br><br><strong>Vant-Goff:</strong> π = cRT (noelektrolitlar uchun)" },
+      { q: "Izotonik, gipotonik, gipertonik eritmalar farqi?", a: "<strong>Izotonik (0.9% NaCl):</strong> hujayra o'zgarmaydi<br><strong>Gipotonik:</strong> hujayra ichiga suv kiradi → shishadi<br><strong>Gipertonik:</strong> suv hujayra tashqarisiga chiqadi → siqiladi" },
+      { q: "Biologiyada osmosning ahamiyati?", a: "• Hujayra hajmini tartibga soladi<br>• Qon plazmasi doimiyligini saqlaydi<br>• Buyraklarda suv qayta so'riladi<br>• Infuzion eritmalar tanlashda asos" }
+    ]
+  },
+  {
+    id: 3,
+    name: "Plazmoliz va Gemoliz",
+    cards: [
+      { q: "Gemoliz nima? Qachon bo'ladi?", a: "<strong>Gemoliz</strong> — eritrotsit <strong>gipotonik</strong> eritmada shishib yorilishi.<br><br>Osmotik bosim past bo'lganda suv hujayra ichiga kiradi → eritrotsit portlaydi." },
+      { q: "Plazmoliz nima? Qachon bo'ladi?", a: "<strong>Plazmoliz</strong> — eritrotsit <strong>gipertonik</strong> eritmada siqilishi.<br><br>Suv hujayra tashqarisiga chiqadi → hajm kichiklashadi.<br><br><strong>Misol:</strong> Bodring tuz eritmaga solinsa quriydi" },
+      { q: "Gemoliz va plazmolizning farqi?", a: "<strong>Gemoliz:</strong> Gipotonik muhit → suv kiradi → shishish → yorilish<br><br><strong>Plazmoliz:</strong> Gipertonik muhit → suv chiqadi → siqilish" }
+    ]
+  },
+  {
+    id: 4,
+    name: "pH va Bufer sistemalar",
+    cards: [
+      { q: "pH nima? Formulasi?", a: "<strong>pH = -lg[H⁺]</strong><br><br>pH < 7 → kislotali muhit<br>pH = 7 → neytral<br>pH > 7 → ishqoriy muhit<br><br><strong>Biologik ahamiyat:</strong> Ko'pgina fermentlar faqat ma'lum pH da ishlaydi" },
+      { q: "Bufer sig'im nima?", a: "Bufer eritmaning pH ni <strong>1 birlikka o'zgartirish</strong> uchun zarur kuchli kislota/asos miqdori.<br><br><strong>B = Δc / ΔpH</strong><br><br>Konsentratsiya oshsa — bufer sig'im ortadi" },
+      { q: "Qon qaysi bufer sistemasiga ega?", a: "<strong>Asosiy:</strong> Karbonat bufer (H₂CO₃ / NaHCO₃)<br>Qon pH si: <strong>7.35 – 7.45</strong><br><br>Bufer buzilsa:<br>• pH < 7.35 → <strong>atsidoz</strong><br>• pH > 7.45 → <strong>alkaloz</strong>" }
+    ]
+  },
+  {
+    id: 5,
+    name: "Kesson kasalligi",
+    cards: [
+      { q: "Kesson kasalligi nima?", a: "Odam bosim ostidagi muhitdan <strong>tez chiqib ketganda</strong> qon va to'qimalardagi erigan azot pufakchalar hosil qilishi.<br><br><strong>Kimlar?</strong> G'avvoslar, astronavtlar, pilotlar" },
+      { q: "Kesson kasalligining mexanizmi?", a: "<strong>Baland bosimda:</strong> N₂ qonda eriydi (Genri qonuni)<br><strong>Bosim tez tushsa:</strong> azot pufak bo'lib ajraladi<br><br>Bu: qon aylanishini buzadi, nerv tizimiga ta'sir qiladi, falaj va o'limga olib kelishi mumkin" },
+      { q: "Kesson kasalligi qaysi qonun asosida tushuntiriladi?", a: "<strong>Genri qonuni:</strong> Bosim oshsa — gaz ko'proq eriydi, tushsa — ajraladi<br><strong>Sechenov qonuni:</strong> Qon plazmasidagi ionlar gazlar eruvchanligiga ta'sir qiladi" }
+    ]
+  },
+  {
+    id: 6,
+    name: "Fermentlar",
+    cards: [
+      { q: "Ferment faolligiga ta'sir qiluvchi 5 omil?", a: "<strong>1.</strong> Ferment miqdori<br><strong>2.</strong> Harorat (optimal ~37°C)<br><strong>3.</strong> pH muhit<br><strong>4.</strong> Substrat konsentratsiyasi<br><strong>5.</strong> Aktivator va ingibitorlar" },
+      { q: "Ingibitor nima? Turlari?", a: "Ferment faolligini <strong>kamaytiruvchi</strong> modda.<br><br><strong>Qaytar:</strong> raqobatli va raqobatsiz<br><strong>Qaytmas:</strong> fermentdan ajralmaydigan<br><br><strong>Raqobatli ingibitor</strong> — substrat bilan o'xshash, faol markazga birikadi" },
+      { q: "Optimal harorat nima?", a: "Fermentning <strong>maksimal faolligiga</strong> to'g'ri keladigan harorat.<br><br>Ko'p fermentlar uchun: <strong>~37°C</strong> (tana harorati)<br><br>Harorat ortsa → ferment denaturatsiyalanadi → faollik yo'qoladi" }
+    ]
+  },
+  {
+    id: 7,
+    name: "Lipidlar",
+    cards: [
+      { q: "Lipidlar nima? Sinflanishi?", a: "O'simlik va hayvon to'qimalaridan <strong>qutbsiz erituvchilar</strong> bilan ajratib olinadigan moddalar.<br><br><strong>Sovunlanadigan:</strong> Oddiy (mum, yog, moy), Murakkab (fosfolipid, sfingolipid)<br><strong>Sovunlanmaydigan:</strong> steroidlar, terpenlar" },
+      { q: "Sovunlanadigan va sovunlanmaydigan lipidlar farqi?", a: "<strong>Sovunlanadigan:</strong> ishqor ta'sirida sovun hosil qiladi<br>— NaOH → qattiq sovun<br>— KOH → suyuq sovun<br><br><strong>Sovunlanmaydigan:</strong> gidrolizda qatnashmaydi (xolesterin, vitaminlar)" },
+      { q: "Xolesterinning biologik roli?", a: "• Hujayra membranalari tarkibiga kiradi<br>• O't kislotalari sintezi<br>• Steroid gormonlar sintezi<br>• D vitamini sintezi<br><br><strong>Buzilsa:</strong> ateroskleroz, o't pufak toshlari" }
+    ]
+  },
+  {
+    id: 8,
+    name: "Uglevodlar",
+    cards: [
+      { q: "Monosaxaridlarning sinflanishi?", a: "<strong>Uglerod soniga ko'ra:</strong><br>Trioza (3C), Tetroza (4C), Pentoza (5C), Geksoza (6C)<br><br><strong>Karbonil guruhiga ko'ra:</strong><br>Aldoza (CHO — 1-C da) va Ketoza (C=O — 2-C da)" },
+      { q: "Saxaroza tuzilishi va xossalari?", a: "α-D-glyukoza + β-D-fruktoza (α-1,2-glikozid bog')<br><br>• Erkin yarimatsetal yo'q → qaytaruvchi emas<br>• Tollens va Feling bilan reaksiyaga kirmaydi<br>• Gidrolizda: glyukoza + fruktoza" },
+      { q: "Glikogenning biologik roli?", a: "<strong>Hayvon kraxmali</strong> — energiya zaxirasi<br><br>• Jigar va mushaklarda saqlanadi<br>• Harakatda glikoliz orqali parchalanadi<br>• α-1,4 va α-1,6 glikozid bog'lari<br>• Amilopektindan 2x ko'p tarmoqlangan" }
+    ]
+  },
+  {
+    id: 9,
+    name: "Aminokislotalar va Oqsillar",
+    cards: [
+      { q: "α-aminokislotalar sinflanishi (2 usul)?", a: "<strong>Radical tabiatiga ko'ra:</strong> alifatik, aromatik, geteroxalqali<br><br><strong>NH₂ va COOH soni bo'yicha:</strong><br>• Mono-amino monokarboksil (ala, gli)<br>• Monoamino dikarboksil (asp, glu)<br>• Diamino monokarboksil (liz, arg)" },
+      { q: "Almashinmaydigan aminokislotalar qaysilar?", a: "Organizmda <strong>sintezlanmaydi</strong>, oziq-ovqat bilan kiradi:<br><br><strong>Val, Ley, Izoley, Tre, Liz, Met, Fen, Trp</strong><br>(8 ta — eslab qoling: «VaLIT-LiMeF-Tr»)" },
+      { q: "Peptid bog'i qanday hosil bo'ladi?", a: "Bir aminokislotaning <strong>COOH</strong> guruhi va ikkinchisining <strong>NH₂</strong> guruhi o'rtasida suv ajralib: <strong>amid (peptid) bog'i</strong> hosil bo'ladi.<br><br>2 aa → dipeptid<br>3 aa → tripeptid" }
+    ]
+  },
+  {
+    id: 10,
+    name: "Nuklein kislotalar",
+    cards: [
+      { q: "Nukleotid tarkibi?", a: "<strong>3 ta qism:</strong><br>1. Azotli asos (purin yoki pirimidin)<br>2. Pentoza (riboza yoki dezoksiriboza)<br>3. Fosfat kislota qoldig'i" },
+      { q: "DNK va RNK azotli asoslari?", a: "<strong>Purinlar (ikkalasida):</strong> Adenin (A), Guanin (G)<br><br><strong>Pirimidinlar:</strong><br>DNK: Timin (T), Sitozin (S)<br>RNK: Uratsil (U), Sitozin (S)" },
+      { q: "Replikatsiya va transkripsiya nima?", a: "<strong>Replikatsiya:</strong> DNK → DNK (ikki yangi zanjir)<br><br><strong>Transkripsiya:</strong> DNK → mRNK<br>RNK-polimeraza fermenti ishtirokida, bir zanjir matritsa" },
+      { q: "ATF — makroergik bog' nima?", a: "ATF (adenozintrifosfat) — fosfat guruhlar orasidagi <strong>angidrid bog'lari</strong> makroergik.<br><br>ATF → ADF + Pi + <strong>~30 kJ/mol</strong><br><br>Hujayra energiya 'valyutasi'" }
+    ]
+  },
+  {
+    id: 11,
+    name: "Kompleks birikmalar",
+    cards: [
+      { q: "Kompleks birikma nima? Ichki va tashqi sfera?", a: "<strong>Ichki sfera</strong> — markaziy metall ioni + to'g'ridan-to'g'ri birikkan ligandlar (kvadrat qavsda)<br><br><strong>Tashqi sfera</strong> — ichki sferadan tashqaridagi ionlar (kvadrat qavsdan tashqarida)" },
+      { q: "Ligand va koordinatsion son nima?", a: "<strong>Ligand</strong> — markaziy atomga birikkan ion yoki molekula<br><br><strong>Koordinatsion son</strong> — markaziy atom bilan bevosita birikkan ligandlar soni<br><br><strong>Dentantlik</strong> — ligandning koordinatsion nuqtalari soni" },
+      { q: "Xelat kompleksi nima?", a: "2 yoki ko'p dentantli ligandlar halqa hosil qilsa — <strong>xelat kompleks</strong>.<br><br>5 va 6 a'zoli halqalar eng barqaror (Chugayev qoidasi).<br><br><strong>Tibbiyotda:</strong> og'ir metallarni organizmdan chiqarishda ishlatiladi" }
+    ]
+  },
+  {
+    id: 12,
+    name: "Fazoviy izomeriya va Xirallik",
+    cards: [
+      { q: "Xiral markaz nima?", a: "Uglerod atomi <strong>4 xil o'rinbosar</strong> bilan bog'langan bo'lsa — xiral markaz (C*).<br><br>Izomerlar soni: <strong>N = 2ⁿ</strong> (n — xiral markazlar soni)" },
+      { q: "Enantiomerlar va diastereomerlar farqi?", a: "<strong>Enantiomerlar</strong> — bir-birining oynada aksi, lekin ustma-ust tushmaydi. Optik antipodlar.<br><br><strong>Diastereomerlar</strong> — oynada aks emas, fizik-kimyoviy xossalari bilan farq qiladi" },
+      { q: "L- va D- aminokislotalar nima?", a: "Oqsillar tarkibida <strong>faqat L-qatori</strong> aminokislotalar.<br><br>D-aminokislotalar tabiatda bor, lekin oqsil tarkibida yo'q.<br><br>L-alanin shirin, D-alanin achchiq yoki ta'msiz." }
+    ]
+  },
+  {
+    id: 13,
+    name: "Dori moddalar va Tibbiy kimyo",
+    cards: [
+      { q: "Aspirin (atsetilsalitsil kislota) nima?", a: "<strong>Tuzilishi:</strong> C₆H₄(OOCCH₃)(COOH)<br><br><strong>Ishlatiladi:</strong> revmatizm, isitma, og'riq, qon suyultirish<br><br>Bolalarga tavsiya etilmaydi. Oshqozon shilliq pardasiga zarar." },
+      { q: "Salol (fenil salitsilat) biologik roli?", a: "Ichakda dezinfeksiyalovchi vosita.<br><br>Me'dada sekin gidrolizlanadi → ichakda ta'sir ko'rsatadi.<br><br>Me'da kislotasiga chidamsiz doriler uchun qoplama sifatida." },
+      { q: "Sulfanilamidlar qanday ishlaydi?", a: "Bakteriyalarning o'sishiga <strong>to'sqinlik</strong> qiladi.<br><br>Streptokokk va pnevmokokklarga qarshi.<br><br>5000+ sulfanilamid preparatlari olingan. Norsulfazol, etazol, sulfadimezin — eng faollari." },
+      { q: "Xromatografiya nima?", a: "Moddalar aralashmasini <strong>harakatchan va statsionar faza</strong> orqali ajratish.<br><br>Turlari: qog'ozli, kolonkali, gaz xromatografiyasi<br><br>Tibbiyotda: dori, gormon, aminokislota aniqlash" }
+    ]
+  }
+];
+
+// State
+let currentTopicCards = [];
+let currentIndex = 0;
+let learned = {};
+let wrong = {};
+let isFlipped = false;
+
+function init() {
+  let total = 0;
+  topics.forEach(t => total += t.cards.length);
+  document.getElementById('stat-total').textContent = total;
+  updateStats();
+  renderTopicList(topics);
+}
+
+function updateStats() {
+  document.getElementById('stat-learned').textContent = Object.keys(learned).length;
+  document.getElementById('stat-wrong').textContent = Object.keys(wrong).length;
+}
+
+function renderTopicList(list) {
+  const el = document.getElementById('topic-list');
+  el.innerHTML = '';
+  list.forEach(topic => {
+    const learnedCount = topic.cards.filter((_, i) => learned[topic.id + '-' + i]).length;
+    const done = learnedCount === topic.cards.length;
+    const item = document.createElement('div');
+    item.className = 'topic-item' + (done ? ' done' : '');
+    item.innerHTML =
+      '<div class="topic-name">' + topic.name + '</div>' +
+      '<div class="topic-count">' + learnedCount + '/' + topic.cards.length + '</div>' +
+      (done ? '<div class="topic-check">✓</div>' : '');
+    item.onclick = () => startTopic(topic);
+    el.appendChild(item);
+  });
+}
+
+function filterTopic(type, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (type === 'all') {
+    renderTopicList(topics);
+  } else if (type === 'wrong') {
+    const wrongTopics = topics.map(t => ({
+      ...t,
+      cards: t.cards.filter((_, i) => wrong[t.id + '-' + i])
+    })).filter(t => t.cards.length > 0);
+    if (wrongTopics.length) {
+      renderTopicList(wrongTopics);
+    } else {
+      document.getElementById('topic-list').innerHTML =
+        '<div style="text-align:center;color:var(--muted);padding:40px 0;font-size:14px;">Hozircha xato yo\'q 🎉</div>';
+    }
+  }
+}
+
+function startTopic(topic) {
+  currentTopicCards = topic.cards.map((c, i) => ({ ...c, topicId: topic.id, idx: i }));
+  currentIndex = 0;
+  document.getElementById('list-view').style.display = 'none';
+  document.getElementById('study-view').style.display = 'block';
+  document.getElementById('study-topic-title').textContent = topic.name;
+  document.getElementById('card-container').style.display = 'block';
+  document.getElementById('finish-screen').classList.remove('show');
+  showCard();
+}
+
+function showCard() {
+  if (currentIndex >= currentTopicCards.length) {
+    showFinish();
+    return;
+  }
+  const card = currentTopicCards[currentIndex];
+  document.getElementById('card-question').textContent = card.q;
+  document.getElementById('card-answer').innerHTML = card.a;
+  // BUG FIX: template literals o'rniga string birlashtirish ishlatildi
+  document.getElementById('card-counter').textContent = (currentIndex + 1) + ' / ' + currentTopicCards.length;
+  const pct = (currentIndex / currentTopicCards.length) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = currentIndex + ' / ' + currentTopicCards.length;
+  isFlipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+}
+
+function flipCard() {
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+}
+
+function markCard(type) {
+  const card = currentTopicCards[currentIndex];
+  const key = card.topicId + '-' + card.idx;
+  if (type === 'right') {
+    learned[key] = true;
+    delete wrong[key];
+  } else if (type === 'wrong') {
+    wrong[key] = true;
+    delete learned[key];
+  }
+  updateStats();
+  currentIndex++;
+  showCard();
+}
+
+function showFinish() {
+  document.getElementById('card-container').style.display = 'none';
+  const fs = document.getElementById('finish-screen');
+  fs.classList.add('show');
+  const total = currentTopicCards.length;
+  const learnedCount = currentTopicCards.filter(c => learned[c.topicId + '-' + c.idx]).length;
+  const pct = Math.round(learnedCount / total * 100);
+  document.getElementById('finish-emoji').textContent = pct >= 80 ? '🎉' : pct >= 50 ? '💪' : '📚';
+  document.getElementById('finish-title').textContent = pct >= 80 ? 'Ajoyib!' : pct >= 50 ? 'Yaxshi!' : 'Yana bir bor!';
+  // BUG FIX: template literals o'rniga string birlashtirish
+  document.getElementById('finish-msg').textContent = learnedCount + ' / ' + total + ' savolni bildingiz (' + pct + '%)';
+  document.getElementById('progress-bar').style.width = '100%';
+  document.getElementById('progress-text').textContent = total + ' / ' + total;
+  renderTopicList(topics);
+}
+
+function goBack() {
+  document.getElementById('list-view').style.display = 'block';
+  document.getElementById('study-view').style.display = 'none';
+}
+
+init();
+</script>
+</body>
+</html>
